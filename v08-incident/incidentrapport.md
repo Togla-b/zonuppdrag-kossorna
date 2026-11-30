@@ -16,16 +16,16 @@ Observationer och slutsatser står på olika rader. Slutsatser är märkta **[Sl
 
 | Rad | Tid (UTC) | Typ | Vad | Nätverksbevis | Loggbevis |
 | --- | --- | --- | --- | --- | --- |
-| T1 | 11:17:56–11:18:07 | Observation | Angriparen skickar SYN från källport 44000 mot 220 portar på servern, som svarar med RST | Paket 95–539 | – (lucka L1) |
-| T2 | – | **[Slutsats]** | T1 är en skanning, ATT&CK T1046 | Rad T1 | – |
-| T3 | 11:18:04–11:18:20 | Observation | 16 korta SSH-försök från angriparen mot tcp/22 | Paket 417–685 | – (lucka L4) |
-| T4 | – | **[Slutsats]** | T3 är brute force, ATT&CK T1110 | Rad T3 | – |
+| T1 | 11:17:56–11:18:07 | Observation | Angriparen skickar SYN från källport 44000 mot 220 portar på servern, som svarar med RST | Paket 95–539 | Ingen post hittad (lucka L1) |
+| T2 | Se T1 | **[Slutsats]** | T1 är en skanning, ATT&CK T1046 | Bygger på T1 | Bygger på T1 |
+| T3 | 11:18:04–11:18:20 | Observation | 16 korta SSH-försök från angriparen mot tcp/22 | Paket 417–685 | Ingen post hittad (lucka L4) |
+| T4 | Se T3 | **[Slutsats]** | T3 är brute force, ATT&CK T1110 | Bygger på T3 | Bygger på T3 |
 | T5 | 11:18:20 | Observation | En längre SSH-session från angriparen, källport 49259 | Paket 695–744 | 11:18:21, sshd, "Accepted password for student … port 49259" (U8.3) |
-| T6 | – | **[Slutsats]** | T5 är en lyckad inloggning med ett giltigt konto, ATT&CK T1078 | Rad T5 | Rad T5 |
-| T7 | 11:18:29–11:18:33 | Observation | 14 TXT-frågor från servern med kodade namn, fyra av dem med sekvensnummer och ord ur flaggan | Paket 710–738 | – (lucka L2) |
-| T8 | – | **[Slutsats]** | T7 är exfiltrering via DNS-tunnel, ATT&CK T1048 | Rad T7 | – |
-| T9 | 11:15:55–11:18:50 | Observation | 36 försök från samma källa till samma mål på tcp/1514, ungefär var femte sekund, RST varje gång. Började två minuter före angreppet. | Paket 5–759 | – |
-| T10 | – | **[Slutsats]** | T9 är en felkonfigurerad Wazuh-agent, inte ett angrepp | Rad T9 | – |
+| T6 | Se T5 | **[Slutsats]** | T5 är en lyckad inloggning med ett giltigt konto, ATT&CK T1078 | Bygger på T5 | Bygger på T5 |
+| T7 | 11:18:29–11:18:33 | Observation | 14 TXT-frågor från servern med kodade namn, fyra av dem med sekvensnummer och ord ur flaggan | Paket 710–738 | Ingen post hittad (lucka L2) |
+| T8 | Se T7 | **[Slutsats]** | T7 är exfiltrering via DNS-tunnel, ATT&CK T1048 | Bygger på T7 | Bygger på T7 |
+| T9 | 11:15:55–11:18:50 | Observation | 36 försök från samma källa till samma mål på tcp/1514, ungefär var femte sekund, RST varje gång. Började två minuter före angreppet. | Paket 5–759 | Inte sökt, eftersom det inte är ett angreppssteg |
+| T10 | Se T9 | **[Slutsats]** | T9 är en felkonfigurerad Wazuh-agent, inte ett angrepp | Bygger på T9 | Bygger på T9 |
 
 Ingen lateral rörelse (T1021) syns i huvudfallet: all SSH går mellan angriparen och vår server.
 
