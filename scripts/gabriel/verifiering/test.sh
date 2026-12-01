@@ -46,7 +46,17 @@ tail -n +2 "$fil" | while IFS=, read -r id kalla dest port proto riktn forv _; d
             else
                 utfall="fel"
             fi
+                elif [[ "$proto" == "udp" && "$port" == "53" ]]; then
+            svar=$(LC_ALL=C dig -b "$kalla" @"$dest" example.com A +notcp +ignore +time=3 +tries=1 2>&1)
+            rc=$?
 
+            if [[ "$rc" -eq 0 && "$svar" == *"status: NOERROR"* ]]; then
+                utfall="oppen"
+            elif [[ "$svar" == *"timed out"* ]]; then
+                utfall="tyst"
+            else
+                utfall="fel"
+            fi
         elif [[ "$proto" == "icmp" ]]; then
             ping -n -I "$kalla" -c 1 -W 3 "$dest" >/dev/null 2>&1
             rc=$?
