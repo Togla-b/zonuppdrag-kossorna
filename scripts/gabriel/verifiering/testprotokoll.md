@@ -84,3 +84,26 @@ Samtliga testresultat och tillhörande brandväggsloggar har sparats lokalt som 
 Eftersom projektets GitHub-repository är offentligt publiceras inte råloggarna. Detta för att minska risken för exponering av känslig nätverksinformation, IP-adresser och MAC-adresser.
 
 Testresultaten redovisas istället i testprotokollet. Originalfilerna finns bevarade och kan visas för läraren vid behov.
+## 8. Granskning av brandväggsregelverket
+
+D8 togs bort eftersom CA-certifikatet redan finns lokalt
+och TCP/80 inte längre behövs för den löpande loggningen.
+
+Regelverkets syntax kontrollerades innan ändringen aktiverades.
+
+Efter borttagningen verifierades följande:
+
+- D8 finns inte längre i det aktiva regelverket.
+- Rsyslog har en etablerad anslutning på TCP/6514.
+- Testmeddelandet M9-D8-VERIFIERING-elev44 mottogs
+  i Wazuh den 1 december 2026 kl. 22:08:40.
+
+Resultatet visar att loggkedjan fortfarande fungerar
+efter borttagningen av D8.
+
+D7 har även begränsats till paketserverns kända IP-adress
+på TCP/443 enligt principen om minsta möjliga åtkomst.
+
+Den publika IP-adressen har ersatts med PUBLIC_IP i
+den publicerade testfallslistan. Originalet finns
+kvar på labbservern.
