@@ -1,0 +1,79 @@
+# Testprotokoll – Admin-zon
+
+**Datum:** 2026-12-01  
+**Server:** elev-44  
+**Zon:** Administration
+
+## 1. Syfte
+
+Syftet med verifieringen är att kontrollera att mitt brandväggsregelverk tillåter nödvändig trafik och blockerar övrig trafik enligt principen default deny.
+
+## 2. Metod
+
+Jag har utgått från förövningen i vecka 4 och använt `test.sh` och `testfall.csv`. Skriptet jämför förväntat utfall med faktiskt utfall och sparar resultatet i en CSV-fil och en loggfil.
+
+Testerna genomfördes från min labbserver och skolans jumpserver för att kontrollera både inkommande och utgående trafik.
+
+## 3. Testresultat
+
+| Test-ID | Förväntat | Faktiskt | Status |
+|---|---|---|---|
+| F1-till-01 | Öppen | Öppen | Godkänd |
+| F1-nek-01 | Inget pingsvar | Inget pingsvar | Godkänd |
+| F1-till-in | Öppen | Ej testad | Ej verifierad |
+| F14-nek-in | Tyst | Ej testad | Ej verifierad |
+| F2-till-01 | Öppen | Öppen | Godkänd |
+| F2-nek-01 | Tyst | Tyst | Godkänd |
+| F3-till-01 | Öppen | Öppen | Godkänd |
+| F3-nek-01 | Tyst | Tyst | Godkänd |
+| F5-till-01 | Öppen | Avvisad | Avvikelse |
+| F5-nek-01 | Tyst | Tyst | Godkänd |
+| D1-till-01 | Öppen | Öppen | Godkänd |
+| D1-nek-01 | Tyst | Tyst | Godkänd |
+| D2-till-01 | Öppen | Ej testad | Ej verifierad |
+| D2-nek-01 | Tyst | Ej testad | Ej verifierad |
+| D3-till-01 | Öppen | Öppen | Godkänd |
+| D3-nek-01 | Tyst | Tyst | Godkänd |
+| D3-till-02 | Öppen | Öppen | Godkänd |
+| D3-nek-02 | Tyst | Tyst | Godkänd |
+| D5-till-01 | Öppen | Öppen | Godkänd |
+| D5-nek-01 | Tyst | Tyst | Godkänd |
+| D7-till-01 | Öppen | Öppen | Godkänd |
+| D7-nek-01 | Tyst | Tyst | Godkänd |
+
+## 4. Förklaring av resultaten
+
+- **F1:** Ping till teamservern fungerar. Ping till gatewayen gav inget svar enligt förväntat utfall.
+- **F2:** SSH till den testade elevservern fungerar medan HTTP inte får något svar.
+- **F3:** SSH till den testade CTF-zonen fungerar medan HTTP inte får något svar.
+- **F5:** Anslutningen till teamets loggserver på TCP/6514 avvisades. Regeln tillåter trafiken från min server, men orsaken till avvisningen är inte fastställd. TCP/514 gav timeout enligt förväntat utfall.
+- **D1:** SSH från jumpservern fungerar. HTTP blockeras, vilket även bekräftades genom brandväggsloggen ZON-IN-DROP.
+- **D2:** Testerna kunde inte genomföras eftersom de kräver åtkomst till rätt källserver.
+- **D3:** DNS fungerar över både TCP och UDP till godkänd DNS-server. Förfrågningar till en icke godkänd DNS-server gav timeout.
+- **D5:** TCP/6514 till skolans loggserver fungerar medan TCP/514 gav timeout.
+- **D7:** HTTPS till Rockys paketserver fungerar medan HTTPS till ett icke godkänt mål gav timeout.
+- **F14:** Det inkommande testet från teamnätet kunde inte genomföras från rätt källserver.
+
+## 5. Kompletterande funktionskontroller
+
+### D4 – NTP
+
+Kontrollerades med `chronyc sources -n`. Resultatet visar att servern har fungerande tidssynkronisering.
+
+### D6 – DHCP
+
+Kontrollerades genom NetworkManagers loggar. Resultatet visar att serverns IP-adress förnyas regelbundet.
+
+Dessa två kontroller visar fungerande tjänster, men separata nekade tester har inte genomförts.
+
+## 6. Slutsats
+
+Totalt omfattade testfallslistan 22 testfall:
+
+- 17 godkända
+- 1 avvikelse
+- 4 ej genomförda
+
+Resultaten visar att de flesta testade flöden fungerar enligt förväntat utfall. Jag har även kunnat bekräfta inkommande blockering genom brandväggsloggar.
+
+Verifieringen är inte heltäckande eftersom vissa inkommande flöden kräver andra källservrar och vissa regler ännu inte har separata tillåtna och nekade testfall. Dessa begränsningar redovisas för att inte dra slutsatser som saknar bevis.
