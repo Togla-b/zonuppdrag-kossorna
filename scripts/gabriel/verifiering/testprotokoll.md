@@ -77,3 +77,10 @@ Totalt omfattade testfallslistan 22 testfall:
 Resultaten visar att de flesta testade flöden fungerar enligt förväntat utfall. Jag har även kunnat bekräfta inkommande blockering genom brandväggsloggar.
 
 Verifieringen är inte heltäckande eftersom vissa inkommande flöden kräver andra källservrar och vissa regler ännu inte har separata tillåtna och nekade testfall. Dessa begränsningar redovisas för att inte dra slutsatser som saknar bevis.
+## 7. Hantering av verifieringsbevis
+
+Samtliga testresultat och tillhörande brandväggsloggar har sparats lokalt som verifieringsbevis.
+
+Eftersom projektets GitHub-repository är offentligt publiceras inte råloggarna. Detta för att minska risken för exponering av känslig nätverksinformation, IP-adresser och MAC-adresser.
+
+Testresultaten redovisas istället i testprotokollet. Originalfilerna finns bevarade och kan visas för läraren vid behov.
