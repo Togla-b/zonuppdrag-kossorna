@@ -1,0 +1,24 @@
+# AI-logg – Rasmus (Kossorna)
+
+Regel jag följt: AI:ns svar är ett förslag. Inget går in i rapporten innan det är kontrollerat mot servern, studieguiden eller ett verktyg. Lösenord, nycklar, tokens och flaggor matas aldrig in.
+
+## Användning vecka 1–8
+
+| V | Vad jag frågade AI:n | Hur jag kontrollerade svaret |
+|---|---|---|
+| Alla | Planera veckan, förklara begrepp jag inte förstod, göra studiespel och flashcards från studieguiden | Jämförde förklaringen med studieguiden och källorna (RFC, NIST), och testade i labben när det gick |
+| 2 | Kolla mina uträkningar av mask, prefix och VLSM (Ö1, r8, Ö8) | Räknade för hand först och jämförde med `ipcalc` |
+| 4 | Hjälpa mig förstå kommentarerna i zon.nft | `nft -c -f` före laddning, `test.sh` på elev-20 och på jump |
+| 7 | Felsöka zonvakt-policyn och skriva härdningsrapporten | `journalctl`, `ausearch -m AVC`, `ps -eZ`, `getenforce` |
+
+## När AI:n hade fel
+
+**1. Zonvakt, U7.3 (vecka 7)**
+- **Problem:** Med enforcing gav tjänsten "Connection reset by peer".
+- **AI:n:** gissade att passwd/sssd-regler saknades.
+- **Så upptäckte jag det:** förslaget fanns inte i studieguiden, så jag läste tjänstens logg. `journalctl -u zonvakt` visade `PermissionError` vid `conn.sendall`.
+- **Rättelse:** lade till `read write` i tcp_socket-regeln. Efter det svarade `hej` med ok och `overtrad` blev nekad.
+
+## Min reflektion
+
+Jag har lärt mig att inte lita för mycket på AI, och jag har lärt mig att använda AI bättre. Jag har lärt mig att planera mina studier med AI och att låta den förklara begrepp. När AI:n föreslog något som inte fanns i studieguiden kollade jag loggen, och där syntes det riktiga felet. Nu kontrollerar jag alltid AI:ns svar mot servern eller källan innan jag använder det.
