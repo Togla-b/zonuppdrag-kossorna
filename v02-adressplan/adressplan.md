@@ -32,9 +32,23 @@ Följande adresser kan inte tilldelas servrar:
 - Gatewayadressen `10.40.5.1`.
 - Eventuella ytterligare adresser som Hetzner reserverar.
 
-De angivna serveradresserna är preliminära tills vi har kontrollerat att de är tillgängliga i Hetzner.
+### Verifierad nätverksstruktur
 
-**Observera:** Vi behöver också kontrollera om Hetzner tillåter `/30` som subnätsstorlek innan vi skapar dessa subnät.
+Nätverket verifierades 2026-12-01 med kommandot
+`moln status` på jumpservern.
+
+Verifieringen bekräftade följande:
+
+- Det privata nätverket har prefix /24.
+- Samtliga sex planerade subnät är skapade.
+- Fem subnät använder /30 och ett använder /28.
+- Nätadresser och prefix överensstämmer med adressplanen.
+- Samtliga sex subnät använder en gemensam gateway.
+- Samtliga gruppmedlemmars servrar är enligt teamets
+  bekräftelse anslutna till det privata nätverket.
+
+Inga avvikelser identifierades vid jämförelsen av
+nätadresser och prefix.
 
 ## 3. Tillgångar, klassificering och zonindelning
 
