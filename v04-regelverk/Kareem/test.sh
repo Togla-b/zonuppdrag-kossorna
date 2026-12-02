@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+fil="${1:-testfall.csv}"
+echo "id,forvantat,faktiskt"
+tail -n +2 "$fil" | while IFS=, read -r id kalla dest port proto riktn forv _; do
+  start=$(date +%s%N)
+  timeout 3 bash -c "exec 3<>/dev/tcp/$dest/$port" 2>/dev/null
+  rc=$?
+  ms=$(( ($(date +%s%N) - start) / 1000000 ))
+  if [ $rc -eq 0 ]; then utfall=oppen
+  elif [ $rc -eq 124 ]; then utfall=tyst
+  else utfall=avvisad
+  fi
+  echo "$id,$forv,$utfall ($ms ms)"
+done   

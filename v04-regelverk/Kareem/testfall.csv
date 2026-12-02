@@ -1,0 +1,6 @@
+id,kalla,destination,port,protokoll,riktning,forvantat,faktiskt
+D5-till,10.40.5.17,172.20.1.58,514,tcp,out,oppen,
+D5-tls,10.40.5.17,172.20.1.58,6514,tcp,out,oppen,
+F13-nek,10.40.5.17,93.184.216.34,8080,tcp,out,tyst,
+D5-nek,10.40.5.17,172.20.1.58,8080,tcp,out,tyst,
+F4-nek,10.40.5.17,10.40.5.5,8080,tcp,out,tyst,   
