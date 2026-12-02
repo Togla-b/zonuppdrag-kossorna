@@ -7,8 +7,8 @@ Totalt 14 flöden. F2, F4, F6, F7, F8, F10 och F11 kommer direkt från zonmodell
 | F1 | Alla teamservrar | Alla teamservrar | ICMP echo-request | Tillåt | nft output (källa) + nft input (mål) | Befintlig regel |
 | F2 | Jumpserver 10.40.5.2 | Elevservrar 10.40.5.17–.22 | TCP/22 | Tillåt | nft output Jump + nft input Elev | Zonmodell |
 | F3 | Jumpserver 10.40.5.2 | Logg .5, CTF .9, Drift .33, Webb .37 | TCP/22 | Tillåt | nft output Jump + nft input på resp. server | Princip: Skyddad administration |
-| F4 | Elevservrar .17–.22 | Loggserver 10.40.5.5 | UDP/514 och/eller TCP/514 (syslog) | Tillåt | nft output Elev + nft input Logg | Zonmodell |
-| F5 | Jump .2, CTF .9, Drift .33, Webb .37 | Loggserver 10.40.5.5 | UDP/514 och/eller TCP/514 (syslog) | Tillåt | nft output resp. server + nft input Logg | Princip: Central loggning |
+| F4 | Elevservrar .17–.22 | Loggserver 10.40.5.5 | TCP/6514 (syslog över TLS), förberedd | Tillåt | nft output Elev + nft input Logg | Zonmodell |
+| F5 | Jump .2, CTF .9, Drift .33, Webb .37 | Loggserver 10.40.5.5 | TCP/6514 (syslog över TLS), förberedd | Tillåt | nft output resp. server + nft input Logg | Princip: Central loggning |
 | F6 | Elevservrar .17–.22 | CTF-server 10.40.5.9 | Enligt övning (fylls i) | Tillåt vid behov | nft output Elev + nft input CTF | Zonmodell |
 | F7 | Övervakning 10.40.5.33 | Alla övriga servrar | ICMP + övervakningsport (t.ex. TCP/9100, fylls i) | Tillåt vid behov | nft output Drift + nft input på resp. server | Zonmodell |
 | F8 | Internet | Webbserver 10.40.5.37 (publik IP) | TCP/80, TCP/443 | Tillåt vid behov | Moln + nft input Webb | Zonmodell |
@@ -34,7 +34,7 @@ Varje person lägger in sina rader utöver den gemensamma grunden. "Motpart" är
 | nft input | Övriga teamservrar | ICMP echo-request | Tillåt | F1 |
 | nft output | 10.40.5.17–.22 | TCP/22 | Tillåt | F2 |
 | nft output | 10.40.5.5, .9, .33, .37 | TCP/22 | Tillåt | F3 |
-| nft output | 10.40.5.5 | Syslog 514 | Tillåt | F5 |
+| nft output | 10.40.5.5 | Syslog 6514 | Tillåt | F5 |
 | nft output | Teamservrar (ej .9, .37) | ICMP echo-request | Tillåt | F1 |
 | nft output | Internet | DNS, HTTP/S, NTP | Tillåt | F13 |
 
@@ -42,14 +42,23 @@ Varje person lägger in sina rader utöver den gemensamma grunden. "Motpart" är
 
 | Var | Motpart | Protokoll/port | Beslut | Flöde |
 | --- | --- | --- | --- | --- |
-| Moln | Internet | Alla | Neka | F12 |
-| nft input | 10.40.5.2 | TCP/22 | Tillåt | F3 |
-| nft input | 10.40.5.17–.22 | Syslog 514 | Tillåt | F4 |
-| nft input | 10.40.5.2, .9, .33, .37 | Syslog 514 | Tillåt | F5 |
-| nft input | 10.40.5.33 | ICMP + övervakningsport | Tillåt | F7 |
-| nft input | Teamservrar | ICMP echo-request | Tillåt | F1 |
-| nft output | Teamservrar | ICMP echo-request | Tillåt | F1 |
-| nft output | Internet | DNS, HTTP/S, NTP | Tillåt | F13 |
+| Moln ut | Internet 0.0.0.0/0 | UDP/123 (NTP) | Tillåt | D4 |
+| Moln ut | Rockys paketserver 146.75.122.132/32 | TCP/443 | Tillåt | D7 |
+| nft input | Jump 172.20.1.2 | TCP/22 | Tillåt | D1 |
+| nft input | CTF 172.20.1.10 | TCP/22 | Tillåt | D2 |
+| nft input | 10.40.5.2, .5, .10, .17, .33, .37 | ICMP echo-request | Tillåt | F1 |
+| nft input (eth2) | 10.40.5.2 | TCP/22 | Tillåt | F3 |
+| nft input | CTF 172.20.1.10 | TCP/7536 (zonvakt) | Tillåt | D9 |
+| nft input (eth2) | 10.40.5.17 | TCP/6514 (syslog över TLS) | Tillåt (förberedd, ingen mottagare) | F4 |
+| nft input (eth2) | 10.40.5.2, .10, .33, .37 | TCP/6514 (syslog över TLS) | Tillåt (förberedd, ingen mottagare) | F5 |
+| nft output | Hetzners resolvrar 185.12.64.1, .2 | UDP+TCP/53 (DNS) | Tillåt | D3 |
+| nft output | Internet | UDP/123 (NTP) | Tillåt | D4 |
+| nft output | Loggserver 172.20.1.58 | TCP/6514 (TLS) | Tillåt | D5 |
+| nft output | DHCP | UDP 68 → 67 | Tillåt | D6 |
+| nft output | 10.40.5.2, .5, .10, .17, .33, .37 | ICMP echo-request | Tillåt | F1 |
+| nft output | Rockys paketserver 146.75.122.132 | TCP/443 | Tillåt | D7 |
+
+F4 och F5 visar hur flödet skulle se ut i en riktig miljö. Ingen tjänst tar emot på tcp/6514 på loggservern, eftersom det kräver ett eget certifikat som inte är byggt. I labbmiljön skickar alla servrar direkt till kursens loggserver (D5).
 
 ### Algot – CTF-server 10.40.5.9 (CTF-zon)
 
@@ -61,7 +70,7 @@ Varje person lägger in sina rader utöver den gemensamma grunden. "Motpart" är
 | nft input | 10.40.5.33 | ICMP + övervakningsport | Tillåt | F7 |
 | nft input | Teamservrar | ICMP echo-request | Tillåt | F1 |
 | nft output | 10.40.5.2 | Alla nya anslutningar | Neka | F11 |
-| nft output | 10.40.5.5 | Syslog 514 | Tillåt | F5 |
+| nft output | 10.40.5.5 | Syslog 6514 | Tillåt | F5 |
 | nft output | Teamservrar (ej .2) | ICMP echo-request | Tillåt | F1 |
 | nft output | Internet | DNS, HTTP/S, NTP | Tillåt | F13 |
 
@@ -73,7 +82,7 @@ Varje person lägger in sina rader utöver den gemensamma grunden. "Motpart" är
 | nft input | 10.40.5.2 | TCP/22 | Tillåt | F2 |
 | nft input | 10.40.5.33 | ICMP + övervakningsport | Tillåt | F7 |
 | nft input | Teamservrar | ICMP echo-request | Tillåt | F1 |
-| nft output | 10.40.5.5 | Syslog 514 | Tillåt | F4 |
+| nft output | 10.40.5.5 | Syslog 6514 | Tillåt | F4 |
 | nft output | 10.40.5.9 | Övningsportar (fylls i) | Tillåt vid behov | F6 |
 | nft output | Teamservrar | ICMP echo-request | Tillåt | F1 |
 | nft output | Internet | DNS, HTTP/S, NTP | Tillåt | F13 |
@@ -86,7 +95,7 @@ Varje person lägger in sina rader utöver den gemensamma grunden. "Motpart" är
 | nft input | 10.40.5.2 | TCP/22 | Tillåt | F3 |
 | nft input | Teamservrar | ICMP echo-request | Tillåt | F1 |
 | nft output | Alla övriga servrar | ICMP + övervakningsport | Tillåt | F7 |
-| nft output | 10.40.5.5 | Syslog 514 | Tillåt | F5 |
+| nft output | 10.40.5.5 | Syslog 6514 | Tillåt | F5 |
 | nft output | Internet | DNS, HTTP/S, NTP | Tillåt | F13 |
 
 ### Rasmus – Webbserver 10.40.5.37 (DMZ, planerad)
@@ -100,6 +109,6 @@ Varje person lägger in sina rader utöver den gemensamma grunden. "Motpart" är
 | nft input | 10.40.5.33 | ICMP + övervakningsport | Tillåt | F7 |
 | nft input | Teamservrar | ICMP echo-request | Tillåt | F1 |
 | nft output | 10.40.5.2 | Alla nya anslutningar | Neka | F10 |
-| nft output | 10.40.5.5 | Syslog 514 | Tillåt | F5 |
+| nft output | 10.40.5.5 | Syslog 6514 | Tillåt | F5 |
 | nft output | Teamservrar (ej .2) | ICMP echo-request | Tillåt | F1 |
 | nft output | Internet | DNS, HTTP/S, NTP | Tillåt | F13 |
