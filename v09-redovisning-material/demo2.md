@@ -24,6 +24,18 @@ CTF-servern gjorde misslyckade SSH-inloggningar med påhittade användarnamn mot
 | 4 | Monitorn larmar | SSH-kontroll elev-36 larmade 21.53, samma minut som försöken | 8c |
 | – | Kursens kontroll bekräftar | `kontrollera U9.3`: "Din egen monitor larmade på inloggningsförsöken" | 8d |
 
+### Bild 8a – försöket i Wazuh, lagrat på loggservern
+![8a](demo-bilder/8a-forsoken-i-wazuh_1.png)
+
+### Bild 8b – loggen kom fram över TLS
+![8b](demo-bilder/8b-loggen-over-TLS_1.png)
+
+### Bild 8c – monitorn larmar 21.53
+![8c](demo-bilder/8c-larm-ssh-kontroll_2.png)
+
+### Bild 8d – kursens kontroll bekräftar
+![8d](demo-bilder/8d-kontrollera-U9.3_2.png)
+
 ## Krav
 
 MCFFS 2026:11 4 kap. 21 § (vad som loggas), 23 § (rätt tid, tidsstämplar i UTC) och 25 § (skydd vid överföring, TLS).
@@ -67,6 +79,12 @@ Operatorn "is" kräver exakt värde, så jokertecknen gjorde att filtret aldrig 
 | Lyckades någon inloggning? | Nej. Inga träffar på `rule.id 5715` från samma källa, på någon server, de senaste 30 minuterna | 9b |
 | Åtgärd | Avfärdat: kopplat till dokumenterat test (U9.3). Med okänd källa: eskalera med källadress, användarnamn och tider, och spärra adressen efter godkännande | – |
 | Efterarbete | Dokumenterat i triageloggen, monitorn rättad | – |
+
+### Bild 9a – larmet i monitorn
+![9a](demo-bilder/9a-larmet-i-monitorn.png)
+
+### Bild 9b – ingen lyckad inloggning
+![9b](demo-bilder/9b-ingen-lyckad-inloggning.png)
 
 ## MITRE ATT&CK
 
