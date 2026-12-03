@@ -1,6 +1,6 @@
 # Testprotokoll – Admin-zon
 
-**Datum:** 2026-12-01  
+**Datum:** 2026-12-01 – 2026-12-03
 **Server:** elev-44  
 **Zon:** Administration
 
@@ -130,6 +130,14 @@ samordnas med gruppen.
 Testskriptet utgår från förövningen i vecka 4 och har anpassats för min Admin-zon.
 
 Skriptet läser testfall.csv rad för rad och kontrollerar att testet körs från en server som har den angivna källadressen. Därefter genomförs testet beroende på vilket protokoll som anges.
+TCP testas med /dev/tcp och timeout, DNS över UDP testas med dig och ICMP testas med ping.
+
+Det faktiska utfallet jämförs sedan med det förväntade utfallet. Om resultaten stämmer överens markeras testet som godkänt, annars som en avvikelse. Tester som inte kan genomföras markeras som ej testade.
+
+Resultaten sparas i en tidsstämplad CSV-fil och en loggfil för dokumentation och spårbarhet.
+
+Skriptet ändrar inte brandväggens regelverk. Det används endast för verifiering.
+
 ## 11. Slutverifiering – 2026-12-03
 
 ### Ändringar i regelverket
@@ -173,10 +181,3 @@ Samtliga genomförda tester i sluttestet gav förväntat resultat. NTP och TLS-l
 Fullständig testtäckning saknas fortfarande för vissa inkommande flöden samt separata tillåtna och nekade tester för D4, D6, U7.2 och U7.3.
 
 Resultatfiler och brandväggsloggar finns sparade lokalt som verifieringsbevis.
-TCP testas med /dev/tcp och timeout, DNS över UDP testas med dig och ICMP testas med ping.
-
-Det faktiska utfallet jämförs sedan med det förväntade utfallet. Om resultaten stämmer överens markeras testet som godkänt, annars som en avvikelse. Tester som inte kan genomföras markeras som ej testade.
-
-Resultaten sparas i en tidsstämplad CSV-fil och en loggfil för dokumentation och spårbarhet.
-
-Skriptet ändrar inte brandväggens regelverk. Det används endast för verifiering.
