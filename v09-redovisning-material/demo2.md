@@ -1,208 +1,57 @@
-# Demo 2 – SSH Brute Force och Wazuh
+Demo 2 – Släpps igenom och larmar (SSH brute force)
+Syfte
+Visa kedjan från händelse till larm: ett försök som brandväggen släpper igenom (SSH) loggas på servern, skickas krypterat till den centrala loggservern, syns i Wazuh och ger larm i vår monitor. Det är beat 2 i leveransmötet.
 
-## Syfte
+Testet – 2026-12-02 kl. 21.53
+Testet kördes med kursens godkända CTF-simulering U9.3. På jump:
 
-Syftet är att verifiera att upprepade misslyckade
-SSH-inloggningar upptäcks av Wazuh och genererar
-ett larm i vår SOC-miljö.
+date; kontrollera U9.3 start
+Ctf-servern gjorde misslyckade SSH-inloggningar med påhittade användarnamn mot elev-36 (loggservern).
 
-## Identifierad felkonfiguration
+Kedjan och beläggen
+Steg	Vad som händer	Belägg	Bild
+1	sshd loggar försöket på servern (Invalid user … from ctf-servern)	full_log i Wazuh visar den ursprungliga loggraden	8a
+2	rsyslog skickar loggen över TLS på tcp/6514 (flöde D5)	loggsök visar kanalen TLS. Händelsen 20:53:23.010, mottagen 20:53:23.061 UTC, alltså 51 ms senare	8b
+3	Den centrala loggservern lagrar loggen	location: /var/log/remote/elev-36/syslog.log i Wazuh	8a
+4	Monitorn larmar	SSH-kontroll elev-36 larmade 21.53, samma minut som försöken	8c
+–	Kursens kontroll bekräftar	kontrollera U9.3: "Din egen monitor larmade på inloggningsförsöken"	8d
+Krav: MCFFS 2026:11 4 kap. 21 § (vad som loggas), 23 § (rätt tid, tidsstämplar i UTC) och 25 § (skydd vid överföring, TLS).
 
-Vid granskning av monitorn SSH-BruteForce-5712
-upptäcktes att queryn saknade ett tidsfilter.
+Monitorinställningar – SSH-kontroll elev-36
+Inställning	Värde
+Typ	Per query monitor, visual editor
+Index	wazuh-alerts-*
+Tidsfält	@timestamp
+Kontrollintervall	1 minut
+Tidsfönster	5 minuter
+Filter	rule.id är 5710, location är /var/log/remote/elev-36/syslog.log
+Gruppering	data.srcip (per källadress)
+Trigger	Minst 5 försök från samma källa (IS ABOVE 4)
+Severity	1 (Highest)
+Felet vi hittade och rättade
+När testet kördes första gången larmade inte monitorn.
 
-Sökningen gav 216 matchande dokument trots att
-inget nytt test hade genomförts. Tröskelvärdet
-var 8 dokument, vilket gjorde att larmet låg
-kvar som aktivt.
+Kontroll	Före	Efter
+location-filter	location is *elev-36*	location is /var/log/remote/elev-36/syslog.log
+Tidsfönster	1 minut	5 minuter
+Träffar i förhandsgranskningen	0	7
+Larm	Inget	Larm 21.53
+Orsak: operatorn "is" kräver exakt värde, så jokertecknen gjorde att filtret aldrig matchade. Med ett fönster på 1 minut hann dessutom försöken falla ur fönstret innan de var indexerade.
 
-Historiska händelser räknades tillsammans utan
-någon tidsbegränsning.
+Triage enligt playbook 1 (brute force mot SSH)
+Fas	Resultat	Bild
+Analys	Larmet 21.53–21.59, källa ctf-servern	9a
+Lyckades någon inloggning?	Nej. Inga träffar på rule.id 5715 från samma källa, på någon server, de senaste 30 minuterna	9b
+Åtgärd	Avfärdat: kopplat till dokumenterat test (U9.3). Med okänd källa: eskalera med källadress, användarnamn och tider, och spärra adressen efter godkännande	–
+Efterarbete	Dokumenterat i triageloggen, monitorn rättad	–
+MITRE ATT&CK
+T1110 – Brute Force (T1110.001 Password Guessing). Kopplingen beskriver tekniken, den bevisar inte att en inloggning lyckades.
 
-## Korrigering
+Tidigare test – SSH-BruteForce-5712 (2026-12-01)
+Teamets första brute force-monitor (SSH-BruteForce-5712, extraction query, rule.id 5710 och 5712, filtrerad på ctf-servern, minst 8 träffar på 5 minuter) saknade först tidsfilter. 216 historiska träffar höll larmet aktivt. Efter att ett tidsfönster på 5 minuter lagts till gav sökningen 0 träffar, och ett nytt test (kontrollera U6.2 start, 10.38 CET) gav larm 10.39 CET. Den monitorn är begränsad till en källadress, och därför används SSH-kontroll elev-36 i demon: den grupperar per källadress och fångar försök från vilken källa som helst.
 
-Den ursprungliga queryn säkerhetskopierades innan
-ändringen genomfördes.
-
-Följande tidsfilter lades till:
-
-```json
-{
-    "range": {
-        "timestamp": {
-            "gte": "now-5m",
-            "lte": "now"
-        }
-    }
-}
-```
-
-Efter korrigeringen gav sökningen 0 träffar.
-Det tidigare aktiva larmet avslutades och
-monitorn förblev aktiverad.
-
-| Kontroll | Före | Efter |
-|---|---|---|
-| Tidsfönster | Saknas | 5 minuter |
-| Matchande dokument | 216 | 0 |
-| Larmstatus | Active | Completed |
-| Tröskelvärde | 8 | 8 |
-
-## Monitorinställningar
-
-| Inställning | Värde |
-|---|---|
-| Monitor | SSH-BruteForce-5712 |
-| Typ | Per query monitor |
-| Metod | Extraction query editor |
-| Index | wazuh-alerts-4.x-* |
-| Kontrollintervall | 1 minut |
-| Tidsfönster | 5 minuter |
-| Regel-ID | 5710 och 5712 |
-| Källfilter | CTF-servern |
-| Tröskelvärde | Minst 8 matchande dokument |
-| Trigger | SSH Brute Force Detected |
-| Severity | 1 (Highest) |
-| Status | Enabled |
-
-### Query
-
-```json
-{
-    "query": {
-        "bool": {
-            "filter": [
-                {
-                    "term": {
-                        "data.srcip": {
-                            "value": "MASKERAD_IP",
-                            "boost": 1
-                        }
-                    }
-                },
-                {
-                    "terms": {
-                        "rule.id": [
-                            "5710",
-                            "5712"
-                        ],
-                        "boost": 1
-                    }
-                },
-                {
-                    "range": {
-                        "timestamp": {
-                            "gte": "now-5m",
-                            "lte": "now"
-                        }
-                    }
-                }
-            ],
-            "adjust_pure_negative": true,
-            "boost": 1
-        }
-    }
-}
-```
-
-### Trigger condition
-
-```java
-return ctx.results[0].hits.total.value >= 8;
-```
-
-## Positivt test – 2026-12-01
-
-Testet genomfördes med lärarens godkända
-CTF-simulering U6.2.
-
-Följande kommandon kördes på jump:
-
-```bash
-date -u
-kontrollera U6.2 start
-```
-
-CTF-servern genomförde enligt kontrollens svar
-tolv misslyckade SSH-inloggningar med påhittade
-användarnamn mot den egna labbservern.
-
-### Förväntat resultat
-
-Wazuh registrerar autentiseringsförsöken och
-monitorn genererar ett larm när tröskelvärdet
-uppnås inom tidsfönstret.
-
-### Faktiskt resultat
-
-Ett nytt larm genererades med namnet
-SSH Brute Force Detected.
-
-| Kontroll | Resultat |
-|---|---|
-| Teststart UTC | 09:38:31 |
-| Teststart CET | 10:38:31 |
-| Logghändelse CET | 10:38:39.728 |
-| Larmstart CET | 10:39 |
-| Larm observerat CET | 10:40 |
-| Severity | 1 |
-| State vid kontroll | Active |
-| Testresultat | Godkänt |
-
-## Regeldetaljer
-
-| Fält | Värde |
-|---|---|
-| rule.id | 5710 |
-| rule.description | sshd: Attempt to login using a non-existent user |
-| rule.level | 5 |
-| rule.mitre.id | T1110.001, T1021.004 |
-| rule.mitre.technique | Password Guessing, SSH |
-| rule.mitre.tactic | Credential Access, Lateral Movement |
-
-## MITRE ATT&CK
-
-- T1110.001 – Password Guessing:
-  Försök att gissa inloggningsuppgifter.
-
-- T1021.004 – SSH:
-  Fjärråtkomst till system via SSH.
-
-MITRE-kopplingen beskriver möjliga angreppstekniker.
-Den bevisar inte att en inloggning lyckades.
-
-## Tidsmätning
-
-En matchande logghändelse registrerades cirka
-8,7 sekunder efter teststart.
-
-Larmet genererades under minuten 10:39 CET
-och observerades 10:40 CET.
-
-Exakt detektionstid kunde inte fastställas
-eftersom larmets starttid visades utan sekunder.
-
-## Slutsats
-
-Det positiva testet visar att monitorn fungerar
-efter korrigeringen av tidsfönstret.
-
-Tidigare historiska händelser höll larmet aktivt.
-Efter korrigeringen avslutades det gamla larmet
-och den nya CTF-simuleringen genererade ett nytt.
-
-Ändringen förbättrar detektionens relevans genom
-att endast räkna aktuella händelser inom ett
-tidsfönster på fem minuter.
-
-Monitorn är fortfarande begränsad till en specifik
-källadress. Den täcker därför inte automatiskt
-SSH-angrepp från andra källor.
-
-En längre normaltrafikmätning behövs för att
-bedöma förekomsten av falska positiva larm.
-
-## Informationssäkerhet
-
+Kvar att göra
+En längre normaltrafikmätning för att bedöma falsklarm.
+Ett långsamt angrepp (färre än 5 försök på 5 minuter) larmar inte.
 Interna IP-adresser, värdnamn och fullständiga
 råloggar har utelämnats ur dokumentationen.
