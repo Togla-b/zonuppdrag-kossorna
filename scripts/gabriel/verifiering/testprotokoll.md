@@ -114,11 +114,11 @@ kvar på labbservern.
 | F1 | ICMP tillåts mellan teamservrarna. Avviker från F10 och F11. |
 | F2 | Stämmer med flödestabellen. |
 | F3 | CTF-serverns faktiska adress är .10 istället för .9. |
-| F5 | TCP/6514 används för krypterad loggning istället för port 514. Anslutningen till teamets loggserver avvisades vid testet. |
+| F5 | Regeln togs bort den 3 december. Loggningen hanteras genom D5. |
 | F9 | SSH-åtkomst sker via skolans jumpserver enligt D1. |
 | F10 | Den tidigare nekande regeln för DMZ har tagits bort. |
 | F11 | Den tidigare nekande regeln för CTF har tagits bort. |
-| F13 | Motsvaras delvis av D3, D4 och D7 med striktare begränsningar. |
+| F13 | Referenserna i brandväggens kommentarer har tagits bort. Gruppens slutliga beslut om flödestabellen inväntas. |
 | F14 | Implementerad genom policy drop. |
 
 Avvikelser mellan flödestabellen och det aktiva
