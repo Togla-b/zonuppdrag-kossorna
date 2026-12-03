@@ -130,7 +130,49 @@ samordnas med gruppen.
 Testskriptet utgår från förövningen i vecka 4 och har anpassats för min Admin-zon.
 
 Skriptet läser testfall.csv rad för rad och kontrollerar att testet körs från en server som har den angivna källadressen. Därefter genomförs testet beroende på vilket protokoll som anges.
+## 11. Slutverifiering – 2026-12-03
 
+### Ändringar i regelverket
+
+- D4 har begränsats till Hetzners tre NTP-adresser: 213.239.239.164, 213.239.239.165 och 213.239.239.166.
+- F5 har tagits bort eftersom loggningen redan hanteras genom D5.
+- Referenser till F13 har tagits bort från kommentarerna för D3, D4 och D7.
+- Regelverket säkerhetskopierades och syntaxen kontrollerades innan ändringarna aktiverades.
+
+### Resultat från sluttestet
+
+Testskriptet kördes den 3 december kl. 12:45:59 UTC mot det uppdaterade regelverket.
+
+| Resultat | Antal |
+|---|---:|
+| Godkända | 16 |
+| Avvikelser | 0 |
+| Ej genomförda | 6 |
+| Totalt | 22 |
+
+Samtliga genomförda testfall gav förväntat resultat. De sex inkommande testfallen kräver andra källservrar. Två av dessa, D1-testerna, verifierades från jumpservern den 1 december.
+
+### Verifiering av blockerad trafik
+
+Sju av nio nekade testfall kunde bekräftas direkt genom brandväggsloggarna med prefixet ZON-UT-DROP.
+
+De övriga två gav förväntad timeout men saknade motsvarande loggrad i sluttestet. En möjlig förklaring är brandväggens begränsning av loggningsfrekvensen.
+
+Efter borttagningen av F5 blockeras TCP/514 och TCP/6514 till teamets loggserver enligt F14.
+
+### Verifiering av NTP och TLS
+
+D4 verifierades med `chronyc -n sources`. Servern mottog ett nytt NTP-svar från 213.239.239.165 efter ändringen.
+
+D5 verifierades genom en etablerad anslutning på TCP/6514 och testmeddelandet M9-SLUTTEST-elev44, som mottogs i Wazuh den 3 december kl. 13:52:39 svensk tid.
+
+### Slutsats
+
+Samtliga genomförda tester i sluttestet gav förväntat resultat. NTP och TLS-loggningen fungerar även efter ändringarna.
+
+Fullständig testtäckning saknas fortfarande för vissa inkommande flöden samt separata tillåtna och nekade tester för D4, D6, U7.2 och U7.3.
+
+Resultatfiler och brandväggsloggar finns sparade lokalt som verifieringsbevis.
 TCP testas med /dev/tcp och timeout, DNS över UDP testas med dig och ICMP testas med ping.
 
 Det faktiska utfallet jämförs sedan med det förväntade utfallet. Om resultaten stämmer överens markeras testet som godkänt, annars som en avvikelse. Tester som inte kan genomföras markeras som ej testade.
