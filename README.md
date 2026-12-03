@@ -53,7 +53,7 @@ systemhärdning och incidenthantering.
 |---|---|---|
 | V1 | TCP/IP, tillgångar och trafikbaslinje | [Nätverksanalys](v01-tillgangar-och-baslinje/) |
 | V2 | Adressplan och VLSM | [Adressplan](v02-adressplan/adressplan.md) |
-| V3 | Zonmodell och tillitsregler | [Zonmodell](v03-zonmodell/zonmodell.md), [Reviderad flödestabell](v03-zonmodell/flodestabellreviderad.md) |
+| V3 | Zonmodell och tillitsregler | [Zonmodell](v03-zonmodell/zonmodell.md), [Flödestabell](v03-zonmodell/flodestabell.md) |
 | V4 | Segmentering och verifiering | [Regelverk](v04-regelverk/), [Testskript](scripts/) |
 | V5 | Central loggning och TLS | [Loggning](v05-loggning/) |
 | V6 | SOC, detektion och incidentrutiner | [Detektioner](v06-detektion/), [Playbooks](v06-detektion/playbooks.md) |
@@ -68,7 +68,7 @@ systemhärdning och incidenthantering.
 | Gabriel | Administration | [Verifiering](scripts/gabriel/verifiering/), [Loggning](v05-loggning/gabriel/), [Detektion](v06-detektion/gabriel/), [Härdning](v07-hardning/gabriel/) |
 | Martin | Logg | [Regelverk](v04-regelverk/martin/), [Loggning](v05-loggning/martin/), [Detektion](v06-detektion/martin/), [Härdning](v07-hardning/martin/) |
 | Algot | CTF | [Verifiering](scripts/algot/), [Triage](v06-detektion/algot/), [Härdning](v07-hardning/algot/) |
-| Rasmus | DMZ | [Regelverk](v04-regelverk/rasmus/), [Härdning](v07-hardning/rasmus/) |
+| Rasmus | DMZ | [Regelverk](v04-regelverk/rasmus/), [Detektion](v06-detektion/rasmus/), [Härdning](v07-hardning/rasmus/) |
 | Kareem | Elev | [Regelverk](v04-regelverk/Kareem/), [Härdning](v07-hardning/kareem/) |
 | Andre | Drift | [Regelverk](v04-regelverk/andre/) |
 
