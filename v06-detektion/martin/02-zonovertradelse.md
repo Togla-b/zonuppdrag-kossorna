@@ -51,7 +51,7 @@ tecken på att flödestabellen behöver uppdateras.
 
 | Händelse framkallad (UTC) | Larm (UTC) | Kommando |
 |---|---|---|
-| HH:MM | HH:MM | `timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/8080'` |
+| 2026-12-03 15:34 | 2026-12-03 15:34 | `timeout 3 bash -c 'exec 3<>/dev/tcp/1.1.1.1/8080'` (kod 124) |
 
 ## Lärdom
 Monitorn gav först noll träffar, eftersom värdet i datafiltret var skrivet med
