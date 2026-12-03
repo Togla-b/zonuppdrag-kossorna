@@ -14,7 +14,7 @@ Jag har utgått från förövningen i vecka 4 och använt `test.sh` och `testfal
 
 Testerna genomfördes från min labbserver och skolans jumpserver för att kontrollera både inkommande och utgående trafik.
 
-## 3. Testresultat
+## 3. Testresultat – 2026-12-01
 
 | Test-ID | Förväntat | Faktiskt | Status |
 |---|---|---|---|
