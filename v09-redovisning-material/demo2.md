@@ -100,8 +100,3 @@ Efter att ett tidsfönster på 5 minuter lagts till gav sökningen 0 träffar, o
 
 Den monitorn är begränsad till en källadress, och därför används SSH-kontroll elev-36 i demon: den grupperar per källadress och fångar försök från vilken källa som helst.
 
-## Kvar att göra
-
-- En längre normaltrafikmätning för att bedöma falsklarm.
-- Ett långsamt angrepp (färre än 5 försök på 5 minuter) larmar inte.
-- Interna IP-adresser, värdnamn och fullständiga råloggar har utelämnats ur dokumentationen.
