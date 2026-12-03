@@ -47,6 +47,10 @@ Projektet omfattar nätverksanalys, adressplanering,
 segmentering, central loggning, detektion,
 systemhärdning och incidenthantering.
 
+## Läsanvisning
+
+Börja med [beslutsunderlaget](v09-redovisning-material/beslutsunderlag.md). Där står varför lösningen ser ut som den gör. Läs sedan [adressplanen](v02-adressplan/adressplan.md) och [flödestabellen](v03-zonmodell/flodestabell.md): de visar zonerna och vilken trafik som är tillåten, och varje brandväggsregel har ett flödes-id (D eller F) som går att följa till regelverket i v04. Testprotokollen i v04 visar att reglerna fungerar. Loggning, detektion och härdning finns i v05–v07, och incidentrapporten i v08 visar vad som hände och vad vi ändrade. Varje medlems egna filer ligger i en undermapp med medlemmens namn, se tabellen "Individuella ansvarsområden".
+
 ## Innehållsförteckning
 
 | Vecka | Område | Dokumentation |
