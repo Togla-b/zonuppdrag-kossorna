@@ -96,31 +96,40 @@ Dokumentera testaktiviteten. Ingen incidentåtgärd krävs för det godkända te
  
 ## 4. Skapande av nya användarkonton
 
-**Playbook:** [Nya användarkonton](rasmus/playbook-nya-konton.md)
-**Berörd server:** elev-20 (webbserver i DMZ)
-**Status:** Händelse verifierad i Wazuh – monitor återstår
+**Playbook:** Skapande av nya användarkonton (se `v06-detektion/rasmus/playbook-nya-konton.md`)  
+**Berörd server:** `elev-20` (DMZ)  
+**Monitor:** Ingen, händelsen hittas med sökning i Discover  
+**Status:** Händelse verifierad 2026-12-02, monitor återstår
 
-**Observation:**
-2026-12-02 15:03:22 UTC körde Rasmus `sudo useradd -M -s /sbin/nologin pbtest-rasmus` på elev-20. I Wazuh (`wazuh-archives-*`) gav sökningen `location: *elev-20* and full_log: *ADD_USER*` en träff:
-`type=ADD_USER ... acct="pbtest-rasmus" ... res=success ... AUID="student"`, location `/var/log/remote/elev-20/syslog.log`, i Discover 16:03:23 svensk tid.
+**Observation:**  
+Den 2 december genomfördes ett planerat test där kommandot `sudo useradd -M -s /sbin/nologin pbtest-rasmus` kördes på webbservern.
 
-**Analys:**
-- `acct="pbtest-rasmus"` = kontot som skapades.
-- `res=success` = kontot skapades verkligen.
-- `AUID="student"` = vem som loggade in och körde kommandot, även efter sudo.
-- Kontot lades inte i gruppen `wheel`, så det fick ingen sudo-behörighet.
-- Ett tidigare försök 14:45:32 UTC syntes bara som EXECVE och skapade inget konto (`ausearch -m ADD_USER` gav inga träffar). EXECVE visar alltså bara ett försök, och därför söker playbooken på ADD_USER.
+Auditd registrerade händelsen `type=ADD_USER` med `acct="pbtest-rasmus"`, `res=success` och `AUID="student"`. Händelsen syntes i Wazuh (`wazuh-archives-*`) kl. 16:03:23 svensk tid, med location `/var/log/remote/elev-20/syslog.log`.
 
-**Slutsats:**
-Godkänt test. Kontot skapades av en känd administratör vid en planerad tidpunkt.
+Ett tidigare försök kl. 14:45:32 UTC syntes bara som `EXECVE`. `ausearch -m ADD_USER` gav inga träffar, så inget konto skapades då.
 
-**Åtgärd:**
-Avfärdat. Kontot togs bort med `userdel pbtest-rasmus`.
+**Analys:**  
+Skapandet av ett nytt användarkonto kan vara en godkänd administrativ åtgärd, men kan också vara ett tecken på att en angripare vill behålla åtkomsten (T1136.001).
 
-**Verifiering som återstår:**
-- En Alerting-monitor som larmar på ADD_USER (i dag hittas händelsen med sökning i Discover).
-- Test av playbooken av en annan gruppmedlem.
-- 
+`AUID` visar vem som loggade in och körde kommandot, även efter sudo. Kontot skapades utan grupp (`-G`) och lades därför inte i `wheel`, så det fick ingen sudo-behörighet. `EXECVE` visar bara att ett kommando startades, medan `ADD_USER` med `res=success` visar att kontot faktiskt skapades.
+
+**Slutsats:**  
+Det planerade kontot är legitim testaktivitet. Kontot skapades av en känd administratör vid en planerad tidpunkt.
+
+**Åtgärd:**  
+Dokumentera testaktiviteten. Kontot togs bort med `userdel pbtest-rasmus`. Okända konton ska eskaleras, och vid bekräftad obehörig aktivitet låses kontot med `usermod -L` innan något raderas, så att bevisen finns kvar.
+
+**Verifiering 2026-12-02 (`elev-20`):**  
+- Händelse 15:03:22 UTC: `sudo useradd -M -s /sbin/nologin pbtest-rasmus`, kod 0.
+- Loggkedjan: auditd → audisp-syslog → rsyslog över TLS 6514 → loggservern → Wazuh.
+- Sökning: `location: *elev-20* and full_log: *ADD_USER*` gav en träff med `res=success`.
+- Behörighet: kontot skapades utan `-G`, alltså inte i gruppen `wheel`.
+- Åtgärd: avfärdat som dokumenterat test, kontot borttaget.
+
+**Verifiering som återstår:**  
+- En Alerting-monitor som larmar på `ADD_USER`.
+
+
 ## Sammanfattning
  
 | Detektion | Bedömning | Status |
