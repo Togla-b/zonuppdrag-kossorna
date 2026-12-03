@@ -125,3 +125,16 @@ Avvikelser mellan flödestabellen och det aktiva
 regelverket har identifierats och dokumenterats.
 Ändringar i gruppens gemensamma flödestabell behöver
 samordnas med gruppen.
+## 10. Förklaring av testskriptet
+
+Testskriptet utgår från förövningen i vecka 4 och har anpassats för min Admin-zon.
+
+Skriptet läser testfall.csv rad för rad och kontrollerar att testet körs från en server som har den angivna källadressen. Därefter genomförs testet beroende på vilket protokoll som anges.
+
+TCP testas med /dev/tcp och timeout, DNS över UDP testas med dig och ICMP testas med ping.
+
+Det faktiska utfallet jämförs sedan med det förväntade utfallet. Om resultaten stämmer överens markeras testet som godkänt, annars som en avvikelse. Tester som inte kan genomföras markeras som ej testade.
+
+Resultaten sparas i en tidsstämplad CSV-fil och en loggfil för dokumentation och spårbarhet.
+
+Skriptet ändrar inte brandväggens regelverk. Det används endast för verifiering.
