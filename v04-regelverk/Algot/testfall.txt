@@ -1,0 +1,10 @@
+V04-test för 10.40.5.10
+
+PASS F1: Ping fungerar
+PASS D3: DNS fungerar
+PASS D5: Loggservern nås
+PASS D7: HTTPS fungerar
+PASS F3: SSH till CTF fungerar
+PASS F11: SSH till Jump blockeras
+
+V04-test klart.

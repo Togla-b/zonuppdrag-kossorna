@@ -1,0 +1,7 @@
+Flöde;Källa;Destination;Protokoll/port;Förväntat resultat;Faktiskt resultat
+F1;10.40.5.10;10.40.5.5;ICMP;Tillåts;PASS
+D3;10.40.5.10;185.12.64.1;UDP 53;Tillåts;PASS
+D5;10.40.5.10;172.20.1.58;TCP 6514;Tillåts;PASS
+D7;10.40.5.10;146.75.122.132;TCP 443;Tillåts;PASS
+F3;10.40.5.2;10.40.5.10;TCP 22;Tillåts;PASS
+F11;10.40.5.10;10.40.5.2;TCP 22;Nekas;PASS
