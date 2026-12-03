@@ -14,6 +14,21 @@ Målet är att skapa en säker miljö med begränsad
 åtkomst, central loggning och möjlighet att
 upptäcka och utreda incidenter.
 
+## Beslutslista
+
+| # | Område | Beslut | Bortvalt alternativ | Avgörande skäl | Källa | Tillgång eller krav |
+|---|---|---|---|---|---|---|
+| 1 | Zoner | Sex zoner efter roll, en server per zon | Platt nät, eller en gemensam serverzon | Servrar med hög känslighet (jump, logg, CTF) ska inte dela zon med servrar som har medel | NIST SP 800-207, adressplanens klassning | Jumpserver, loggserver (hög) |
+| 2 | Zoner | Administration bara via jump (F2, F3, D1) | SSH direkt från internet till varje server | En enda loggad väg in gör det möjligt att se vem som loggade in | Kursens molnregel, NIST SP 800-207 | Alla servrar, MCFFS 4 kap. 21 § |
+| 3 | Flöden | Default deny både in och ut, varje regel har ett flödes-id | Öppet ut mot internet (tidigare F13) | Ett öppet utflöde gjorde DNS-tunneln i incidenten möjlig | NIST SP 800-41, incidentrapporten | Alla servrar |
+| 4 | Flöden | D4 bara till ntp.hetzner.com och D7 bara till Rockys paketserver, i nft och molnbrandvägg | UDP/123 och TCP/443 till alla adresser | Minsta möjliga öppning, bara den server som tjänsten behöver | Peters kommentar, testprotokollen i v04 | Alla servrar |
+| 5 | Loggkällor | sshd och autentisering skickas centralt | Bara systemloggen | Vi måste kunna svara på vem som loggade in och när | MCFFS 4 kap. 21 § | Alla servrar |
+| 6 | Loggkällor | auditd (root-kommandon) och paketfiltrets drop-loggar (ZON-IN-DROP, ZON-UT-DROP) | Logga allt från alla servrar | Ger svar på vad som kördes som root och vilken trafik som stoppades, utan onödigt brus | MCFFS 4 kap. 21 § | Jump, loggserver |
+| 7 | Skydd av loggkedjan | Loggarna skickas centralt över TLS, tcp/6514 (D5) | Klartext på tcp/514, eller bara lokal lagring | Klartext kan läsas och ändras på vägen, och lokala loggar kan raderas av root | MCFFS 4 kap. 25 §, RFC 5425 | Loggarna (beläggen) |
+| 8 | Skydd av loggkedjan | Tiden synkas med chrony (D4), tidsstämplar i UTC | Osynkad lokal tid | Händelser från olika servrar måste gå att jämföra | MCFFS 4 kap. 23 § | Loggarna, incidentrapportering (cybersäkerhetslagen 2 kap. 5–8 §§) |
+| 9 | Detektioner | Brute force: minst 5 misslyckade SSH-inloggningar från samma källa inom 5 minuter, grupperat per källa | Larm på varje försök, eller filter på en enda källadress | En feltryckning ska inte larma, men ett angrepp från vilken källa som helst ska | MITRE ATT&CK T1110, incidentrapporten (lucka L4) | Alla servrar med SSH |
+| 10 | Detektioner | Zonöverträdelse: larm redan vid en ZON-UT-DROP | Högre tröskel | Brusmätningen gav 20 träffar på 168 timmar, alla egna tester, så varje träff är värd att titta på | Brusmätning i v06, incidentrapporten (DNS-tunneln) | Alla servrar |
+
 ## ADR-001 – Zonbaserad segmentering
 
 **Status:** Beslutad
@@ -70,7 +85,7 @@ zon har olika säkerhetskrav.
 **Underlag:**
 
 - [Adressplan](../v02-adressplan/adressplan.md)
-- [Reviderad flödestabell](../v03-zonmodell/flodestabellreviderad.md)
+- [Flödestabell](../v03-zonmodell/flodestabell.md)
 
 ## ADR-002 – Default Deny och begränsade trafikflöden
 
@@ -114,9 +129,9 @@ begränsar möjligheten att ett intrång sprids.
 
 **Underlag:**
 
-- [Flödestabell](../v03-zonmodell/flodestabellreviderad.md)
+- [Flödestabell](../v03-zonmodell/flodestabell.md)
 - [Gabriels testprotokoll](../scripts/gabriel/verifiering/testprotokoll.md)
-- [DMZ-säkerhetsplan](../v04-regelverk/rasmus/dmz_sakerhetsplan.md)
+- [Rasmus testprotokoll](../v04-regelverk/rasmus/testprotokoll.md)
 
 ## ADR-003 – Central loggning över TLS
 
@@ -227,8 +242,7 @@ påbörja en incidentutredning i tid.
 | L1 – Portskanning | Förbättrad detektion av blockerad trafik | Delvis verifierad |
 | L2 – DNS-tunnel | Kompletterande DNS-loggning | Föreslagen |
 | L3 – Lateral rörelse | Begränsade SSH-flöden och bättre spårbarhet | Delvis genomförd |
-| L4 – Brute Force | Central SSH-loggning och T1110-monitor | Verifierad på elev-44 |
-
+| L4 – Brute Force | Central SSH-loggning och T1110-monitor | Verifierad på elev-44 och elev-36 (U9.3, 2026-12-02) |
 ### Verifiering
 
 Gabriels SSH-monitor verifierades genom U9.3
