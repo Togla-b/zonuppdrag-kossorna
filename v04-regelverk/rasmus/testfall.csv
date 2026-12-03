@@ -1,0 +1,13 @@
+id,kalla,destination,port,protokoll,riktning,forvantat,regel,faktiskt
+T1-till,elev-20,172.20.1.58,6514,tcp,ut,oppen,D5 syslog över TLS till log,oppen (rc 0; 2026-12-03 13:37 UTC)
+T2-nek,elev-20,172.20.1.58,514,tcp,ut,tyst,ingen regel: D5 i klartext är borttagen,tyst (rc 124; 2026-12-03 13:37 UTC)
+T3-nek,elev-20,172.20.1.58,80,tcp,ut,tyst,ingen regel: log lyssnar på 80 men policy drop i kedjan ut,tyst (rc 124; 2026-12-03 13:11 UTC; ZON-UT-DROP syns i Wazuh)
+T4-till,elev-20,185.12.64.1,53,tcp,ut,oppen,D3 DNS till Hetzners resolver,oppen (12 ms)
+T5-nek,elev-20,1.1.1.1,53,tcp,ut,tyst,ingen regel: D3 gäller bara Hetzners resolvrar,tyst (3007 ms)
+T6-till,elev-20,dl.rockylinux.org,443,tcp,ut,oppen,D7 dnf bara till Rockys paketserver 146.75.122.132,oppen (rc 0; 2026-12-03 13:37 UTC)
+T6-nek,elev-20,1.1.1.1,443,tcp,ut,tyst,ingen regel: D7 gäller bara 146.75.122.132,tyst (rc 124; 2026-12-03 13:37 UTC)
+T7-nek,elev-20,github.com,22,tcp,ut,tyst,ingen regel: SSH ut till internet är inte tillåtet,tyst (3006 ms)
+T8-nek,elev-20,10.40.5.2,22,tcp,ut,tyst,F10 neka nya anslutningar till adminservern,tyst (3008 ms)
+T9-till,jump,elev-20,22,tcp,in,oppen,D1 SSH från jump,oppen (rc 0; körd på jump 2026-12-03 13:39 UTC)
+T10-nek,jump,elev-20,80,tcp,in,tyst,D10 släpper bara ctf till 80 på labbnätet: jump nekas,tyst (rc 124; körd på jump 2026-12-03 13:39 UTC)
+T11-nek,jump,elev-20,7520,tcp,in,tyst,D9 släpper bara ctf till zonvakt 7520: jump nekas,tyst (rc 124; körd på jump 2026-12-03 13:39 UTC)

@@ -1,0 +1,31 @@
+table inet zon {
+        chain in {
+                type filter hook input priority filter; policy drop;
+                ct state established,related accept comment "Svar på anslutningar som är tillåtna"
+                ct state invalid drop comment "Trasiga paket"
+                iif "lo" accept comment "Trafik inom servern"
+                ip saddr 172.20.1.2 tcp dport 22 accept comment "D1 SSH från jump"
+                ip saddr 172.20.1.10 tcp dport 22 accept comment "D2 kontroll, SSH från ctf"
+                ip saddr 172.20.1.10 tcp dport 80 accept comment "D10 webb från ctf (U7.2)"
+                ip saddr 172.20.1.10 tcp dport 7520 accept comment "D9 zonvakt från ctf (U7.3)"
+                iifname "eth2" ip protocol icmp accept comment "F1 ICMP in från teamnätet"
+                iifname "eth0" tcp dport { 80, 443 } accept comment "F8 webb från internet"
+                iifname "eth2" ip saddr 10.40.5.2 tcp dport 22 accept comment "F3 SSH från Adminservern elev-44"
+                limit rate 10/minute burst 5 packets log prefix "ZON-IN-DROP " level info comment "Loggar det som policy drop snart ska kasta"
+        }
+
+        chain ut {
+                type filter hook output priority filter; policy drop;
+                ct state established,related accept comment "Svar på tillåtna anslutningar"
+                ct state invalid drop comment "Trasiga paket"
+                oif "lo" accept comment "Trafik inom servern"
+                ip daddr { 185.12.64.1, 185.12.64.2 } meta l4proto { tcp, udp } th dport 53 accept comment "D3 DNS till hetzner"
+                udp sport 68 udp dport 67 accept comment "D6 DHCP-förnyelse"
+                ip daddr 10.40.5.2 drop comment "F10 neka ny trafik ut till adminservern"
+                oifname "eth2" ip protocol icmp accept comment "F1 ICMP ut till teamnätet"
+                oifname "eth0" ip daddr 146.75.122.132 tcp dport 443 accept comment "D7 dnf-uppdateringar till Rockys paketserver"
+                oifname "eth0" ip daddr { 213.239.239.164, 213.239.239.165 } udp dport 123 accept comment "D4 NTP till Hetzners tidsserver"
+                ip daddr 172.20.1.58 tcp dport 6514 accept comment "D5 syslog över TLS till log"
+                limit rate 10/minute burst 5 packets log prefix "ZON-UT-DROP " level info comment "Loggar det som policy drop snart ska kasta"
+        }
+}

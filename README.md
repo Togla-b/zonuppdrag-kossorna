@@ -38,3 +38,62 @@ Kossorna
 - Alla lovar att delta i grupparbeten och Boiler Room-aktiviteter.
 - Vi är aktiva i Slack-gruppen om inget hindrar oss.
 - **När något skaver:** vi säger till tidigt med jag-budskap.
+## Projektöversikt
+
+Zonuppdraget är ett projekt inom kursen Infrastruktur
+och nätverksgrunder.
+
+Projektet omfattar nätverksanalys, adressplanering,
+segmentering, central loggning, detektion,
+systemhärdning och incidenthantering.
+
+## Innehållsförteckning
+
+| Vecka | Område | Dokumentation |
+|---|---|---|
+| V1 | TCP/IP, tillgångar och trafikbaslinje | [Nätverksanalys](v01-tillgangar-och-baslinje/) |
+| V2 | Adressplan och VLSM | [Adressplan](v02-adressplan/adressplan.md) |
+| V3 | Zonmodell och tillitsregler | [Zonmodell](v03-zonmodell/zonmodell.md), [Flödestabell](v03-zonmodell/flodestabell.md) |
+| V4 | Segmentering och verifiering | [Regelverk](v04-regelverk/), [Testskript](scripts/) |
+| V5 | Central loggning och TLS | [Loggning](v05-loggning/) |
+| V6 | SOC, detektion och incidentrutiner | [Detektioner](v06-detektion/), [Playbooks](v06-detektion/playbooks.md) |
+| V7 | SELinux och härdning | [Härdningsdokumentation](v07-hardning/) |
+| V8 | Incidentutredning | [Incidentrapport](v08-incident/incidentrapport.md) |
+| V9 | Beslutsunderlag och slutredovisning | [Beslutsunderlag](v09-redovisning-material/beslutsunderlag.md), [Demomaterial](v09-redovisning-material/) |
+
+## Individuella ansvarsområden
+
+| Medlem | Zon | Dokumentation |
+|---|---|---|
+| Gabriel | Administration | [Verifiering](scripts/gabriel/verifiering/), [Loggning](v05-loggning/gabriel/), [Detektion](v06-detektion/gabriel/), [Härdning](v07-hardning/gabriel/) |
+| Martin | Logg | [Regelverk](v04-regelverk/martin/), [Loggning](v05-loggning/martin/), [Detektion](v06-detektion/martin/), [Härdning](v07-hardning/martin/) |
+| Algot | CTF | [Verifiering](scripts/algot/), [Triage](v06-detektion/algot/), [Härdning](v07-hardning/algot/) |
+| Rasmus | DMZ | [Regelverk](v04-regelverk/rasmus/), [Detektion](v06-detektion/rasmus/), [Härdning](v07-hardning/rasmus/) |
+| Kareem | Elev | [Regelverk](v04-regelverk/Kareem/), [Härdning](v07-hardning/kareem/) |
+| Andre | Drift | [Regelverk](v04-regelverk/andre/) |
+
+## AI-användning och kritisk granskning
+
+- [Gemensam AI-användning](metod/ai-anvandning.md)
+- [Gabriels AI-logg](Ai-logg/Gabriel/elev44-AI-logg.md)
+- [Martins AI-logg](metod/Martins%20AI%20logg.md)
+- [Algots AI-logg](Ai-logg/Algot/Ai-logg-algot.md)
+- [Rasmus AI-logg](Ai-logg/rasmus/Ai-logg.md)
+
+Individuella metodbilagor och rättelseloggar
+finns även under respektive medlems härdningsdokumentation.
+
+## Slutredovisning
+
+- [Demo 1 – Segmentering](v09-redovisning-material/demo1.md)
+- [Demo 2 – Loggning och detektion](v09-redovisning-material/demo2.md)
+- [Detektion av root-kommandon](v09-redovisning-material/detektion3-rootkommandon.md)
+
+## Leveransstatus
+
+Projektets genomförda kontroller, identifierade
+avvikelser och kvarstående risker finns dokumenterade
+i respektive rapport och testprotokoll.
+
+Beslutsunderlaget beskriver säkerhetsbesluten
+och motiveringarna bakom lösningen.
