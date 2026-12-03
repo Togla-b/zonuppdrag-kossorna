@@ -101,7 +101,7 @@ Vi följer principen att endast nödvändig trafik ska tillåtas mellan zonerna.
 | Källa | Mål | Protokoll/port | Beslut | Motivering |
 | :--- | :--- | :--- | :--- | :--- |
 | Administrationszon | Elevzon | TCP/22 (SSH) | Tillåt | Administration och inloggning på elevservrar. |
-| Elevzon | Loggzon | Enligt konfigurerad syslog-tjänst | Tillåt | Skicka säkerhetsloggar till loggservern. |
+| Elevzon | Loggzon | – | Neka | Borttaget (tidigare F4). Loggarna skickas till kursens loggserver via D5, se flödestabellen. |
 | Elevzon | CTF-zon | Enligt övning | Tillåt vid behov | Genomföra CTF-övningar. |
 | Driftzon | Övriga zoner | Endast övervakningsportar | Tillåt vid behov | Kontrollera servrarnas status. |
 | Internet | DMZ | TCP/80 och TCP/443 | Tillåt vid behov | Tillhandahålla webbtrafik. |
