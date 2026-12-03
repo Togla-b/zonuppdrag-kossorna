@@ -47,6 +47,21 @@ Flöden inom det privata nätet (10.40.5.0/24) filtreras på värden, eftersom m
 | F13 | Alla servrar → Internet, DNS/HTTP/HTTPS/NTP | För bred. Ersatt av D3, D4 och D7 |
 | D8 | – | CA-certifikatet finns lokalt |
 
+### Kvar att fastställa
+
+Tabellen beskriver det **avsedda** regelverket. Att en regel står här betyder inte att den är implementerad och testad. Det visar testprotokollen i `v04-regelverk` och `scripts/`.
+
+| Punkt | Vad som behöver kontrolleras |
+| --- | --- |
+| CTF-adressen | Adressplanen säger 10.40.5.9, men jump och loggservern använder 10.40.5.10 i nft. Ska stämma överallt |
+| F6 | Vilka portar CTF-övningarna faktiskt använder |
+| F7 | Vilken övervakningsport som används, och om ICMP räcker |
+| F9 | Om SSH till jump kan begränsas till skolans publika IP |
+| D4 | Smalnad på elev-20. Övriga servrar ska ändra från alla adresser till Hetzners två NTP-adresser |
+| D5 | elev-20 har kvar TCP/514 tills kern.* går över TLS |
+| D7 | Att 146.75.122.132 fortfarande motsvarar dl.rockylinux.org. Molnbrandväggen ut ska vara /32 |
+| D9 | Rätt zonvaktsport per server (75NN) |
+
 ## Regler per person
 
 Varje person lägger in sina rader utöver den gemensamma grunden. "Motpart" är källa för input-regler och mål för output-regler. Neka-regler (F10, F11) läggs **före** F1 så att de vinner.
