@@ -1,6 +1,6 @@
 # Testprotokoll – Admin-zon
 
-**Datum:** 2026-12-01  
+**Datum:** 2026-12-01 – 2026-12-03
 **Server:** elev-44  
 **Zon:** Administration
 
@@ -14,7 +14,7 @@ Jag har utgått från förövningen i vecka 4 och använt `test.sh` och `testfal
 
 Testerna genomfördes från min labbserver och skolans jumpserver för att kontrollera både inkommande och utgående trafik.
 
-## 3. Testresultat
+## 3. Testresultat – 2026-12-01
 
 | Test-ID | Förväntat | Faktiskt | Status |
 |---|---|---|---|
@@ -114,11 +114,11 @@ kvar på labbservern.
 | F1 | ICMP tillåts mellan teamservrarna. Avviker från F10 och F11. |
 | F2 | Stämmer med flödestabellen. |
 | F3 | CTF-serverns faktiska adress är .10 istället för .9. |
-| F5 | TCP/6514 används för krypterad loggning istället för port 514. Anslutningen till teamets loggserver avvisades vid testet. |
+| F5 | Regeln togs bort den 3 december. Loggningen hanteras genom D5. |
 | F9 | SSH-åtkomst sker via skolans jumpserver enligt D1. |
 | F10 | Den tidigare nekande regeln för DMZ har tagits bort. |
 | F11 | Den tidigare nekande regeln för CTF har tagits bort. |
-| F13 | Motsvaras delvis av D3, D4 och D7 med striktare begränsningar. |
+| F13 | Referenserna i brandväggens kommentarer har tagits bort. Gruppens slutliga beslut om flödestabellen inväntas. |
 | F14 | Implementerad genom policy drop. |
 
 Avvikelser mellan flödestabellen och det aktiva
@@ -130,7 +130,6 @@ samordnas med gruppen.
 Testskriptet utgår från förövningen i vecka 4 och har anpassats för min Admin-zon.
 
 Skriptet läser testfall.csv rad för rad och kontrollerar att testet körs från en server som har den angivna källadressen. Därefter genomförs testet beroende på vilket protokoll som anges.
-
 TCP testas med /dev/tcp och timeout, DNS över UDP testas med dig och ICMP testas med ping.
 
 Det faktiska utfallet jämförs sedan med det förväntade utfallet. Om resultaten stämmer överens markeras testet som godkänt, annars som en avvikelse. Tester som inte kan genomföras markeras som ej testade.
@@ -138,3 +137,47 @@ Det faktiska utfallet jämförs sedan med det förväntade utfallet. Om resultat
 Resultaten sparas i en tidsstämplad CSV-fil och en loggfil för dokumentation och spårbarhet.
 
 Skriptet ändrar inte brandväggens regelverk. Det används endast för verifiering.
+
+## 11. Slutverifiering – 2026-12-03
+
+### Ändringar i regelverket
+
+- D4 har begränsats till Hetzners tre NTP-adresser: 213.239.239.164, 213.239.239.165 och 213.239.239.166.
+- F5 har tagits bort eftersom loggningen redan hanteras genom D5.
+- Referenser till F13 har tagits bort från kommentarerna för D3, D4 och D7.
+- Regelverket säkerhetskopierades och syntaxen kontrollerades innan ändringarna aktiverades.
+
+### Resultat från sluttestet
+
+Testskriptet kördes den 3 december kl. 12:45:59 UTC mot det uppdaterade regelverket.
+
+| Resultat | Antal |
+|---|---:|
+| Godkända | 16 |
+| Avvikelser | 0 |
+| Ej genomförda | 6 |
+| Totalt | 22 |
+
+Samtliga genomförda testfall gav förväntat resultat. De sex inkommande testfallen kräver andra källservrar. Två av dessa, D1-testerna, verifierades från jumpservern den 1 december.
+
+### Verifiering av blockerad trafik
+
+Sju av nio nekade testfall kunde bekräftas direkt genom brandväggsloggarna med prefixet ZON-UT-DROP.
+
+De övriga två gav förväntad timeout men saknade motsvarande loggrad i sluttestet. En möjlig förklaring är brandväggens begränsning av loggningsfrekvensen.
+
+Efter borttagningen av F5 blockeras TCP/514 och TCP/6514 till teamets loggserver enligt F14.
+
+### Verifiering av NTP och TLS
+
+D4 verifierades med `chronyc -n sources`. Servern mottog ett nytt NTP-svar från 213.239.239.165 efter ändringen.
+
+D5 verifierades genom en etablerad anslutning på TCP/6514 och testmeddelandet M9-SLUTTEST-elev44, som mottogs i Wazuh den 3 december kl. 13:52:39 svensk tid.
+
+### Slutsats
+
+Samtliga genomförda tester i sluttestet gav förväntat resultat. NTP och TLS-loggningen fungerar även efter ändringarna.
+
+Fullständig testtäckning saknas fortfarande för vissa inkommande flöden samt separata tillåtna och nekade tester för D4, D6, U7.2 och U7.3.
+
+Resultatfiler och brandväggsloggar finns sparade lokalt som verifieringsbevis.
