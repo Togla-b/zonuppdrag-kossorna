@@ -84,11 +84,33 @@ autentiseringen lyckades.
 
 ### Algot
 
-- Observation:
-- Paketnummer:
-- Tid (UTC):
-- ATT&CK-teknik:
-- Skillnad mot huvudfallet:
+En SYN-skanning mot flera portar observerades i min fångst. Händelsen är förenlig med **T1046 – Network Service Discovery**.
+
+- **Filter:** `tcp.flags.syn == 1 && tcp.flags.ack == 0`
+- **Paketnummer:** 83–527 (222 träffar)
+- **Tid:** 12:08:27–12:08:38 UTC
+
+Det observerades även 18 korta SSH-anslutningar. Detta kan tyda på upprepade inloggningsförsök och är möjligtvis förenligt med **T1110 – Brute Force**. Paketfångsten bekräftar dock inte att lösenordsförsök genomfördes.
+
+- **Filter:** `tcp.flags.syn == 1 && tcp.flags.ack == 0 && tcp.dstport == 22`
+- **Antal paket:** 18
+- **Tid:** Ej fastställd
+- **Destinationsport:** TCP/22
+
+I TCP Stream 262 observerades en SSH-session med SSHv2-trafik i båda riktningarna. Händelsen kan vara förenlig med **T1078 – Valid Accounts**, men paketfångsten bekräftar inte att autentiseringen lyckades.
+
+- **Filter:** `tcp.stream == 262`
+- **Paketnummer:** 683–742 (10 paket)
+- **Tid:** 12:08:50–12:09:07 UTC
+- **Protokoll:** SSHv2
+
+Det observerades även DNS TXT-trafik från min server. Trafiken kan vara förenlig med **T1048 – Exfiltration Over Alternative Protocol**, men det går inte att bekräfta att data faktiskt exfiltrerades.
+
+- **Filter:** `dns.qry.type == 16`
+- **Paketnummer:** 704–737 (28 paket)
+- **Tid:** 12:08:59–12:09:04 UTC
+
+Till skillnad från huvudfallet observerades även en avvikande SSH-anslutning mellan två interna servrar. Händelsen kan tyda på lateral rörelse och är förenlig med **T1021.004 – SSH**. Underlaget räcker dock inte för att bekräfta att det faktiskt var lateral förflyttning.
 
 ### Kareem
 
