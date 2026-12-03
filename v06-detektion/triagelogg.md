@@ -95,37 +95,32 @@ Dokumentera testaktiviteten. Ingen incidentåtgärd krävs för det godkända te
 ---
  
 ## 4. Skapande av nya användarkonton
- 
-**Playbook:** Skapande av nya användarkonton  
-**Berörd server:** Ej fastställd  
-**Status:** Planerad – verifiering återstår
- 
-**Observation:**  
-Gruppen har valt att övervaka händelser där nya lokala användarkonton skapas på Linux-servrar.
- 
-Enligt den befintliga dokumentationen återstår det att verifiera att Wazuh tar emot loggarna och att ett sådant konto faktiskt utlöser ett larm.
- 
-**Analys:**  
-Skapandet av ett nytt användarkonto kan vara en godkänd administrativ åtgärd, men kan också vara ett tecken på obehörig åtkomst eller försök att behålla åtkomst.
- 
-För att avgöra detta behöver vi identifiera vem som skapade kontot, när det skapades och om det fick administratörs- eller sudo-behörighet.
- 
-**Slutsats:**  
-Det finns ännu inte tillräckligt verifierat underlag i teamets dokumentation för att bedöma ett specifikt larm.
- 
-**Åtgärd:**  
-Genomför ett godkänt test av kontoskapande och kontrollera motsvarande händelse i Wazuh. Dokumentera observationen och bedöm om kontot är legitimt. Eskalera om kontot är obehörigt eller har fått oväntade privilegier.
- 
-**Verifiering som återstår:**  
-- Berörd server och kontonamn.
-- Vem som skapade kontot.
-- Datum och tidsstämpel.
-- Loggutdrag från Wazuh.
-- Bekräftelse på att monitorn utlöser ett larm.
-- Slutlig bedömning av testhändelsen.
- 
----
- 
+
+**Playbook:** [Nya användarkonton](rasmus/playbook-nya-konton.md)
+**Berörd server:** elev-20 (webbserver i DMZ)
+**Status:** Händelse verifierad i Wazuh – monitor återstår
+
+**Observation:**
+2026-12-02 15:03:22 UTC körde Rasmus `sudo useradd -M -s /sbin/nologin pbtest-rasmus` på elev-20. I Wazuh (`wazuh-archives-*`) gav sökningen `location: *elev-20* and full_log: *ADD_USER*` en träff:
+`type=ADD_USER ... acct="pbtest-rasmus" ... res=success ... AUID="student"`, location `/var/log/remote/elev-20/syslog.log`, i Discover 16:03:23 svensk tid.
+
+**Analys:**
+- `acct="pbtest-rasmus"` = kontot som skapades.
+- `res=success` = kontot skapades verkligen.
+- `AUID="student"` = vem som loggade in och körde kommandot, även efter sudo.
+- Kontot lades inte i gruppen `wheel`, så det fick ingen sudo-behörighet.
+- Ett tidigare försök 14:45:32 UTC syntes bara som EXECVE och skapade inget konto (`ausearch -m ADD_USER` gav inga träffar). EXECVE visar alltså bara ett försök, och därför söker playbooken på ADD_USER.
+
+**Slutsats:**
+Godkänt test. Kontot skapades av en känd administratör vid en planerad tidpunkt.
+
+**Åtgärd:**
+Avfärdat. Kontot togs bort med `userdel pbtest-rasmus`.
+
+**Verifiering som återstår:**
+- En Alerting-monitor som larmar på ADD_USER (i dag hittas händelsen med sökning i Discover).
+- Test av playbooken av en annan gruppmedlem.
+- 
 ## Sammanfattning
  
 | Detektion | Bedömning | Status |
@@ -133,8 +128,7 @@ Genomför ett godkänt test av kontoskapande och kontrollera motsvarande händel
 | Brute force mot SSH | Larm verifierat 2026-12-02 21.53 (U9.3), ingen lyckad inloggning | Verifierad |
 | Zonöverträdelse | Larm verifierat 2026-12-03 15:34 UTC, dokumenterat test | Verifierad |
 | Root-kommandon | Planerat test är legitimt | Larm verifierat, exakt händelsekoppling återstår |
-| Nya användarkonton | Ingen verifierad specifik händelse dokumenterad | Test återstår |
- 
+| Nya användarkonton | Godkänt test på elev-20 2026-12-02 15:03 UTC, kontot borttaget | Händelse verifierad, monitor återstår | 
 ## Test av playbooks
  
 Varje playbook ska genomföras av en annan gruppmedlem än den som skrev den.
