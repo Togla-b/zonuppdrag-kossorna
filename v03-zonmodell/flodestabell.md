@@ -57,7 +57,7 @@ Tabellen beskriver det **avsedda** regelverket. Att en regel står här betyder 
 | F6 | Vilka portar CTF-övningarna faktiskt använder |
 | F7 | Vilken övervakningsport som används, och om ICMP räcker |
 | F9 | Om SSH till jump kan begränsas till skolans publika IP |
-| D4 | Smalnad på elev-20. Övriga servrar ska ändra från alla adresser till Hetzners två NTP-adresser |
+| D4 | Smalnad på elev-20 och elev-36 (nft och moln). Övriga servrar ska ändra från alla adresser till Hetzners NTP-adresser |
 | D5 | elev-20 har kvar TCP/514 tills kern.* går över TLS |
 | D7 | Att 146.75.122.132 fortfarande motsvarar dl.rockylinux.org. Molnbrandväggen ut ska vara /32 |
 | D9 | Rätt zonvaktsport per server (75NN) |
@@ -90,7 +90,7 @@ Varje person lägger in sina rader utöver den gemensamma grunden. "Motpart" är
 
 | Var | Motpart | Protokoll/port | Beslut | Flöde |
 | --- | --- | --- | --- | --- |
-| Moln ut | Internet 0.0.0.0/0 | UDP/123 (NTP) | Tillåt | D4 |
+| Moln ut | ntp.hetzner.com 213.239.239.164, .165, .166 (/32) | UDP/123 (NTP) | Tillåt | D4 |
 | Moln ut | Rockys paketserver 146.75.122.132/32 | TCP/443 | Tillåt | D7 |
 | nft input | Jump 172.20.1.2 | TCP/22 | Tillåt | D1 |
 | nft input | CTF 172.20.1.10 | TCP/22 | Tillåt | D2 |
@@ -98,7 +98,7 @@ Varje person lägger in sina rader utöver den gemensamma grunden. "Motpart" är
 | nft input (eth2) | 10.40.5.2 | TCP/22 | Tillåt | F3 |
 | nft input | CTF 172.20.1.10 | TCP/7536 (zonvakt) | Tillåt | D9 |
 | nft output | Hetzners resolvrar 185.12.64.1, .2 | UDP+TCP/53 (DNS) | Tillåt | D3 |
-| nft output | Internet | UDP/123 (NTP) | Tillåt | D4 |
+| nft output | ntp.hetzner.com 213.239.239.164, .165, .166 | UDP/123 (NTP) | Tillåt | D4 |
 | nft output | Loggserver 172.20.1.58 | TCP/6514 (TLS) | Tillåt | D5 |
 | nft output | DHCP | UDP 68 → 67 | Tillåt | D6 |
 | nft output | 10.40.5.2, .5, .10, .17, .33, .37 | ICMP echo-request | Tillåt | F1 |
